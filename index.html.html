@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="civic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Civic - SMK PGRI 3 Randudongkal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Lora:wght@700&display=swap" rel="stylesheet">
+<style>
+:root,html[data-theme=civic]{--bg-gradient:linear-gradient(160deg,#fdf8f0,#f3e5cc);--bg-card:rgba(255,255,255,.92);--text-main:#3b2a1a;--text-muted:#8a6f55;--brand-color:#9a3412;--border-color:#e7d3b3;--primary:#9a3412;--primary-hover:#7c2d12;--pill-bg:#f3e5cc;--input-bg:#fffaf2}
+html[data-theme=biru]{--bg-gradient:linear-gradient(160deg,#38bdf8,#0ea5e9);--bg-card:rgba(224,242,254,.95);--text-main:#0c2a4a;--text-muted:#44688c;--brand-color:#1d4ed8;--border-color:#bae6fd;--primary:#1d4ed8;--primary-hover:#1e40af;--pill-bg:#bae6fd;--input-bg:#fff}
+html[data-theme=pink]{--bg-gradient:linear-gradient(160deg,#f472b6,#ec4899);--bg-card:rgba(252,231,243,.96);--text-main:#500724;--text-muted:#9d4a74;--brand-color:#be185d;--border-color:#fbcfe8;--primary:#be185d;--primary-hover:#9d174d;--pill-bg:#fbcfe8;--input-bg:#fff}
+html[data-theme=putih]{--bg-gradient:linear-gradient(160deg,#f8fafc,#e2e8f0);--bg-card:#fff;--text-main:#0f172a;--text-muted:#64748b;--brand-color:#1e3a8a;--border-color:#e2e8f0;--primary:#1e3a8a;--primary-hover:#172554;--pill-bg:#e2e8f0;--input-bg:#f8fafc}
+html[data-theme=dark]{--bg-gradient:linear-gradient(160deg,#0f172a,#020617);--bg-card:#1e293b;--text-main:#e2e8f0;--text-muted:#94a3b8;--brand-color:#818cf8;--border-color:#334155;--primary:#4f46e5;--primary-hover:#4338ca;--pill-bg:#334155;--input-bg:#0f172a}
+body{font-family:Inter,sans-serif;background:var(--bg-gradient) fixed;color:var(--text-main);min-height:100vh;font-size:12px}
+html[data-theme=civic] body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpolygon fill='%239a3412' points='100,20 118.8,74.1 176,75 130.4,109.9 147,165 100,132 53,165 69.6,109.9 24,75 81.2,74.1'/%3E%3C/svg%3E") top -40px right -40px/260px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpolygon fill='%239a3412' points='100,20 118.8,74.1 176,75 130.4,109.9 147,165 100,132 53,165 69.6,109.9 24,75 81.2,74.1'/%3E%3C/svg%3E") bottom -50px left -40px/240px no-repeat,repeating-linear-gradient(90deg,#9a3412 0 14px,transparent 14px 28px) bottom/100% 8px no-repeat}
+#app,#toasts{position:relative;z-index:1}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:1.5rem;box-shadow:0 4px 20px rgba(0,0,0,.07);padding:1rem}
+.btn,.pill{border-radius:999px;font-weight:900;font-size:.75rem;padding:.45rem .95rem;display:inline-flex;gap:.35rem;align-items:center;cursor:pointer;transition:.15s}
+.btn{background:var(--primary);color:#fff}.btn:hover{background:var(--primary-hover)}
+.btn.g{background:#059669}.btn.r{background:#dc2626}.btn.s{background:var(--pill-bg);color:var(--text-main)}
+.pill{background:var(--pill-bg);color:var(--text-main)}.pill.on{background:var(--primary);color:#fff}
+.inp{width:100%;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-main);border-radius:.75rem;padding:.5rem .75rem;font-size:.75rem;font-weight:700}
+.h{font-weight:900;font-family:Lora,serif;color:var(--brand-color)}
+table{border-collapse:collapse;width:100%}th,td{padding:.4rem;border-bottom:1px solid var(--border-color);text-align:center;white-space:nowrap}
+th{font-weight:900;font-size:.65rem}td.n{text-align:left;font-weight:700}
+.cell{width:4.2rem;text-align:center;padding:.3rem}
+.low{color:#dc2626;font-weight:900}
+.st{width:2rem;height:2rem;border-radius:999px;font-weight:900;background:var(--pill-bg)}
+.st.on{color:#fff}.st.H.on{background:#059669}.st.I.on{background:#2563eb}.st.S.on{background:#d97706}.st.A.on{background:#dc2626}.st.B.on{background:#7c3aed}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toasts" class="fixed top-3 right-3 space-y-2 z-50"></div>
+<script>
+// ====== KONFIGURASI FIREBASE ======
+// Isi dengan URL Realtime Database milik Anda, contoh: "https://nama-proyek-default-rtdb.firebaseio.com"
+const DEFAULT_FIREBASE_URL = "https://thecivic-edadd-default-rtdb.asia-southeast1.firebasedatabase.app";
+const DEFAULT_FIREBASE_PATH = "the-civic-smkpgri3randudongkal";
+const SCHOOL = "SMK PGRI 3 Randudongkal", APP = "The Civic", TEACHER = "Danar Hendri Y.";
+
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LV = ['X', 'XI', 'XII'];
+const init = () => ({sem: '2026/2027', kkm: 70, pin: '', classes: {}, del: {}, fb: {url: '', path: ''}});
+let S; try { S = JSON.parse(localStorage.getItem('civic')) || init(); } catch { S = init(); }
+S.classes ||= {}; S.del ||= {}; S.fb ||= {url: '', path: ''};
+let ui = {tab: 'siswa', lv: 'X', cid: null, mid: null}, draft = null, tm;
+const save = () => localStorage.setItem('civic', JSON.stringify(S));
+const cur = () => S.classes[ui.cid];
+const stu = c => Object.entries(c.students || {}).map(([id, s]) => ({id, name: s.name})).sort((a, b) => a.name.localeCompare(b.name));
+const cols = c => Object.entries(c.cols || {}).map(([id, o]) => ({id, ...o})).sort((a, b) => a.o - b.o);
+const num = v => (v === '' || v == null || isNaN(+v)) ? null : +v;
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+function toast(m, t) {
+  const d = document.createElement('div');
+  d.className = 'card text-xs font-black'; d.style.borderLeft = '4px solid ' + (t === 'err' ? '#dc2626' : '#059669'); d.textContent = m;
+  $('#toasts').appendChild(d); setTimeout(() => d.remove(), 3000);
+}
+function modal(t, fields = [], msg = '') {
+  return new Promise(res => {
+    const d = document.createElement('div');
+    d.className = 'fixed inset-0 z-50 flex items-center justify-center p-4'; d.style.background = 'rgba(0,0,0,.5)';
+    d.innerHTML = `<div class="card w-full max-w-sm"><h3 class="h text-sm mb-2">${t}</h3><p class="mb-3">${msg}</p>${fields.map(f => `<label class="font-bold">${f.l}</label>${f.ta ? `<textarea name="${f.k}" rows="6" class="inp mb-2"></textarea>` : f.o ? `<select name="${f.k}" class="inp mb-2">${f.o.map(o => `<option>${o}</option>`).join('')}</select>` : `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(f.v)}" class="inp mb-2">`}`).join('')}<div class="flex gap-2 justify-end mt-2"><button class="btn s" id="mx">Batal</button><button class="btn g" id="mo">OK</button></div></div>`;
+    document.body.appendChild(d);
+    const f = d.querySelector('input,select'); f && f.focus();
+    const done = v => { d.remove(); res(v); };
+    d.querySelector('#mx').onclick = () => done(null);
+    d.querySelector('#mo').onclick = () => { const o = {}; d.querySelectorAll('[name]').forEach(i => o[i.name] = i.value.trim()); done(o); };
+  });
+}
+
+// ====== Perhitungan nilai ======
+function attPct(c, sid) {
+  const m = Object.values(c.meetings || {}); if (!m.length) return null;
+  return Math.round(m.filter(x => ((x.att || {})[sid] || 'H') === 'H').length / m.length * 100);
+}
+function calc(c, sid) {
+  const a = attPct(c, sid), sk = num((c.sikap || {})[sid]), sc = (c.scores || {})[sid] || {};
+  const t = Object.keys(c.cols || {}).map(k => num(sc[k])).filter(v => v !== null), rt = t.length ? t.reduce((x, y) => x + y) / t.length : null;
+  const p = [rt, num(sc.uts), num(sc.uas)].filter(v => v !== null), avg = p.length ? p.reduce((x, y) => x + y) / p.length : null;
+  return {a, sk, avg, v: .3 * (a ?? 0) + .35 * (sk ?? 0) + .35 * (avg ?? 0), miss: a === null || sk === null || rt === null || num(sc.uts) === null || num(sc.uas) === null};
+}
+const huruf = s => s === null || s < 1 ? '-' : s >= 90 ? 'A' : s >= 80 ? 'B' : s >= 70 ? 'C' : s >= 60 ? 'D' : 'E';
+
+// ====== Sinkronisasi Firebase (digabung per kunci) ======
+function merge(r, l) {
+  if (typeof l !== 'object' || l === null || typeof r !== 'object' || r === null) return l === undefined ? r : l;
+  const o = {...r}; for (const k in l) o[k] = merge(r[k], l[k]); return o;
+}
+function prune() {
+  for (const id in S.classes) {
+    if (S.del[id]) { delete S.classes[id]; continue; }
+    const c = S.classes[id];
+    ['students', 'meetings', 'cols'].forEach(g => { for (const k in (c[g] || {})) if (S.del[k]) delete c[g][k]; });
+  }
+}
+async function sync() {
+  const u = (S.fb.url || DEFAULT_FIREBASE_URL).replace(/\/$/, ''), p = S.fb.path || DEFAULT_FIREBASE_PATH;
+  if (!u) return toast('Isi URL Firebase di tab Profil dulu', 'err');
+  try {
+    const url = `${u}/${p}/state/data.json`;
+    const remote = await (await fetch(url)).json();
+    const pin = S.pin, fb = S.fb;
+    S = merge(remote || {}, S); S.pin = pin; S.fb = fb; prune(); save();
+    const r = await fetch(url, {method: 'PUT', body: JSON.stringify({...S, pin: undefined, fb: undefined})});
+    if (!r.ok) throw 0;
+    toast('Sinkronisasi Firebase berhasil'); render();
+  } catch { toast('Gagal sinkron. Cek URL & aturan database.', 'err'); }
+}
+
+// ====== Tampilan ======
+const logo = `<svg viewBox="0 0 200 200" class="w-10 h-10"><circle cx="100" cy="100" r="94" fill="var(--primary)"/><polygon fill="#fde68a" points="100,20 118.8,74.1 176,75 130.4,109.9 147,165 100,132 53,165 69.6,109.9 24,75 81.2,74.1"/></svg>`;
+function header(inn) {
+  return `<header class="card flex items-center gap-3 flex-wrap m-3">${logo}<div class="flex-1 min-w-[9rem]"><div class="flex items-center gap-2"><span class="h text-xl">${APP}</span><span class="pill on !py-0.5">${esc(S.sem)}</span></div><div class="uppercase tracking-widest font-bold text-[10px]" style="color:var(--text-muted)">${SCHOOL}</div></div>
+  <select id="th" class="inp !w-auto"><option value="civic">Pancasila</option><option value="biru">Biru Laut</option><option value="pink">Pink Manis</option><option value="putih">Putih Bersih</option><option value="dark">Dark Cyber</option></select>
+  ${inn ? `<button class="btn" data-a="sync"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Sinkronkan Firebase</button><button class="btn r" data-a="out"><i data-lucide="log-out" class="w-4 h-4"></i>Keluar</button>` : ''}</header>`;
+}
+function login() {
+  return header(false) + `<main class="max-w-3xl mx-auto p-3 grid md:grid-cols-2 gap-3"><div class="card"><h1 class="h text-2xl mb-2">Selamat Datang di ${APP}</h1><p class="mb-2" style="color:var(--text-muted)">Portal guru ${esc('Pendidikan Pancasila')} untuk presensi dan penilaian kelas X, XI, dan XII.</p><p class="font-black">${TEACHER}</p></div>
+  <div class="card"><h2 class="font-black mb-2">Login Guru</h2><input id="pin" type="password" placeholder="Masukkan PIN" class="inp mb-2"><button class="btn w-full justify-center" data-a="in">Masuk</button>${S.pin ? '' : '<p class="mt-2 font-black text-red-600">PIN bawaan 123456. Segera ganti di tab Profil!</p>'}</div></main>`;
+}
+function pick() {
+  const cl = Object.values(S.classes).filter(c => c.level === ui.lv);
+  return `<select id="slv" class="inp !w-auto">${LV.map(l => `<option value="${l}" ${ui.lv === l ? 'selected' : ''}>Kelas ${l}</option>`).join('')}</select><select id="scl" class="inp !w-auto">${cl.map(c => `<option value="${c.id}" ${ui.cid === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('') || '<option value="">(belum ada kelas)</option>'}</select>`;
+}
+function dash() {
+  const tabs = [['siswa', 'Siswa & Kelas'], ['hadir', 'Presensi'], ['nilai', 'Penilaian'], ['profil', 'Profil']];
+  return header(true) + `<main class="max-w-5xl mx-auto p-3 space-y-3"><div class="flex gap-2 flex-wrap">${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" class="pill ${ui.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>${!S.pin ? '<div class="card font-black text-red-600">PIN masih bawaan (123456). Segera ganti di tab Profil.</div>' : ''}${{siswa, hadir, nilai, profil}[ui.tab]()}</main>`;
+}
+const ST = {H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa', B: 'Bolos'};
+function dd(c) { if (!draft || draft.cid !== c.id) draft = {cid: c.id, m: JSON.parse(JSON.stringify(c.meetings || {})), dirty: false, del: []}; return draft; }
+function siswa() {
+  const c = cur();
+  let h = `<div class="card flex flex-wrap gap-3 justify-between items-center"><div><h3 class="font-black text-sm">Daftar Siswa & Kelas</h3><p style="color:var(--text-muted)">Pilih jenjang dan kelas, lalu kelola siswanya.</p></div><div class="flex gap-2 flex-wrap items-center">${pick()}<button class="btn g" data-a="newc">+ Kelas Baru</button><button class="btn s" data-a="sem">Semester: ${esc(S.sem)}</button>${c ? '<button class="btn r" data-a="delc">Hapus Kelas</button>' : ''}</div></div>`;
+  if (c) h += `<div class="card"><textarea id="names" rows="3" class="inp mb-2" placeholder="Ketik atau tempel nama dari Excel (satu nama per baris)"></textarea><div class="flex gap-2 mb-3"><button class="btn g" data-a="adds">+ Tambah Siswa</button><button class="btn r" data-a="reset">Reset Nilai</button></div>
+  <table><thead><tr><th>NO</th><th class="!text-left">NAMA SISWA</th><th>AKSI</th></tr></thead><tbody>${stu(c).map((s, i) => `<tr><td>${i + 1}</td><td class="n">${esc(s.name)}</td><td><button class="pill" data-a="rens" data-v="${s.id}">Ubah</button> <button class="pill !bg-red-600 !text-white" data-a="dels" data-v="${s.id}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="3">Belum ada siswa.</td></tr>'}</tbody></table></div>`;
+  return h;
+}
+function hadir() {
+  const c = cur();
+  let h = `<div class="card flex flex-wrap gap-3 justify-between items-center"><div class="max-w-xl"><h3 class="font-black text-sm">Rekap & Input Presensi Siswa per Pertemuan</h3><p style="color:var(--text-muted)">Satu pertemuan = satu kolom (satu tanggal). Status: Hadir, Izin, Sakit, Alpa, atau Bolos. Perubahan baru tersimpan setelah menekan "Simpan Perubahan".</p></div><div class="flex gap-2 flex-wrap items-center">${pick()}${c ? '<button class="btn" data-a="newm">+ Tambah Pertemuan</button><button class="btn g" data-a="savem">Simpan Perubahan</button>' : ''}</div></div>`;
+  if (!c) return h;
+  const d = dd(c), ms = Object.entries(d.m).map(([id, m]) => ({id, ...m})).sort((a, b) => a.date.localeCompare(b.date));
+  const hari = t => new Date(t + 'T00:00').toLocaleDateString('id-ID', {weekday: 'long'}).toUpperCase(), K = ['H', 'I', 'S', 'A', 'B'];
+  return h + `<div class="card overflow-x-auto">${d.dirty ? '<p class="font-black text-amber-600 mb-2">● belum disimpan</p>' : ''}<table><thead><tr><th>NO</th><th class="!text-left">NAMA SISWA</th>${ms.map((m, i) => `<th>PERTEMUAN ${i + 1} <button data-a="delm" data-v="${m.id}" class="text-red-600">×</button><br><input type="date" class="inp !w-auto" data-pm="${m.id}" data-pk="date" value="${m.date}"><br>${hari(m.date)} • <input type="number" class="inp !w-14 !inline-block" data-pm="${m.id}" data-pk="jp" value="${m.jp}"> JP</th>`).join('')}${K.map(k => `<th>${k}</th>`).join('')}<th>% HADIR</th></tr></thead><tbody>${stu(c).map((s, i) => {
+    const n = {H: 0, I: 0, S: 0, A: 0, B: 0};
+    const cells = ms.map(m => { const v = (m.att || {})[s.id] || 'H'; n[v]++; return `<td><select class="inp !w-auto" data-pm="${m.id}" data-pk="${s.id}">${Object.entries(ST).map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td>`; }).join('');
+    return `<tr><td>${i + 1}</td><td class="n">${esc(s.name)}</td>${cells}${K.map(k => `<td class="font-black">${n[k]}</td>`).join('')}<td class="font-black">${ms.length ? Math.round(n.H / ms.length * 100) : 0}%</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function rowHtml(c, s, r) {
+  const x = calc(c, s.id), sc = (c.scores || {})[s.id] || {}, ks = [...cols(c).map(k => k.id), 'uts', 'uas'];
+  const inp = (k, i, v) => `<td><input class="inp cell" data-s="${s.id}" data-k="${k}" data-r="${r}" data-c="${i}" value="${esc(v)}" inputmode="decimal"></td>`;
+  return `<tr data-s="${s.id}"><td>${r + 1}</td><td class="n">${esc(s.name)}</td>${ks.map((k, i) => inp(k, i, sc[k])).join('')}<td class="r font-black">${x.avg === null ? '-' : x.avg.toFixed(1)}</td><td class="a">${x.a === null ? '-' : x.a + '%'}</td>${inp('sk', ks.length, (c.sikap || {})[s.id])}<td class="g font-black">${huruf(x.sk)}</td><td class="f font-black ${x.v < S.kkm ? 'low' : ''}">${x.v.toFixed(1)}${x.miss ? '*' : ''}</td></tr>`;
+}
+function rows(c) {
+  const cs = cols(c), r = [['No', 'Nama', ...cs.map(k => k.name), 'UTS', 'UAS', 'Rata-rata Tugas, UTS & UAS', 'Kehadiran (%)', 'Sikap (1-100)', 'Sikap (A-E)', 'Nilai Akhir']];
+  stu(c).forEach((s, i) => { const x = calc(c, s.id), sc = (c.scores || {})[s.id] || {};
+    r.push([i + 1, s.name, ...cs.map(k => num(sc[k.id]) ?? ''), num(sc.uts) ?? '', num(sc.uas) ?? '', x.avg === null ? '' : +x.avg.toFixed(1), x.a ?? '', x.sk ?? '', huruf(x.sk), +x.v.toFixed(1)]); });
+  return r;
+}
+function nilai() {
+  const c = cur(), cs = c ? cols(c) : [];
+  let h = `<div class="card"><h3 class="font-black text-sm">Penilaian Tugas, UTS, UAS & Sikap</h3><p class="mb-3" style="color:var(--text-muted)">Input nilai langsung per siswa pada kolom tugas yang dapat Anda tambah atau hapus secara mandiri.</p><div class="flex gap-2 flex-wrap items-center">${pick()}`;
+  if (!c) return h + '</div></div>';
+  h += `<button class="btn" data-a="newk">+ Tambah Kolom Tugas</button><button class="btn g" data-a="xl">Ekspor Excel</button><button class="btn s" data-a="tmp">Tempel dari Excel</button><button class="btn s" data-a="cp">Salin Tabel</button><button class="btn g" data-a="sv">Simpan Semua Nilai</button><label class="font-black">KKM</label><input id="kkm" type="number" value="${S.kkm}" class="inp !w-20"></div></div>
+  <div class="card"><p class="font-black text-red-600 mb-2">Nilai akhir = Kehadiran 30% + Sikap 35% + Rata-rata (Tugas, UTS, UAS) 35%. Kolom kosong = tidak dihitung, isi 0 bila tidak mengerjakan. Tanda * = sementara (ada komponen belum terisi). Tips: Enter pindah ke siswa berikutnya; Ctrl+V menempel dari Excel. Tersimpan otomatis.</p>
+  <div class="overflow-x-auto"><table><thead><tr><th rowspan="2">NO</th><th rowspan="2" class="!text-left">NAMA SISWA</th>${cs.map(k => `<th rowspan="2">${esc(k.name)} <button data-a="edk" data-v="${k.id}">✎</button> <button data-a="dlk" data-v="${k.id}" class="text-red-600">×</button></th>`).join('')}<th rowspan="2">UTS</th><th rowspan="2">UAS</th><th rowspan="2">RATA² TUGAS,<br>UTS & UAS</th><th rowspan="2">KEHADIRAN</th><th colspan="2">NILAI SIKAP</th><th rowspan="2">NILAI AKHIR</th></tr><tr><th>1-100</th><th>A-E</th></tr></thead><tbody>${stu(c).map((s, i) => rowHtml(c, s, i)).join('')}</tbody></table></div></div>`;
+  return h;
+}
+function profil() {
+  return `<div class="card space-y-2"><h3 class="font-black">Ganti PIN</h3><input id="p1" type="password" placeholder="PIN baru (min. 6 karakter)" class="inp"><input id="p2" type="password" placeholder="Ulangi PIN baru" class="inp"><button class="btn g" data-a="pin">Simpan PIN</button></div>
+  <div class="card space-y-2"><h3 class="font-black">Firebase</h3><input id="fu" class="inp" placeholder="URL Realtime Database" value="${esc(S.fb.url || DEFAULT_FIREBASE_URL)}"><input id="fp" class="inp" placeholder="Path" value="${esc(S.fb.path || DEFAULT_FIREBASE_PATH)}"><div class="flex gap-2"><button class="btn g" data-a="fb">Simpan</button><button class="btn" data-a="sync">Sinkronkan Firebase</button></div></div>
+  <div class="card flex gap-2 flex-wrap"><button class="btn" data-a="bak">Backup JSON</button><label class="btn s">Pulihkan Backup<input type="file" id="rest" accept=".json" hidden></label></div>`;
+}
+
+// ====== Aksi ======
+const A = {
+  async in() {
+    const v = $('#pin').value, ok = S.pin ? await sha(v) === S.pin : v === '123456';
+    if (ok) { sessionStorage.in = 1; render(); } else toast('PIN salah', 'err');
+  },
+  out() { sessionStorage.removeItem('in'); render(); },
+  sync,
+  tab(v) { ui.tab = v; draft = null; render(); },
+  lv(v) { ui.lv = v; ui.cid = (Object.values(S.classes).find(c => c.level === v) || {}).id || null; ui.mid = null; draft = null; render(); },
+  cls(v) { ui.cid = v; ui.mid = null; draft = null; render(); },
+  async newc() {
+    const r = await modal('Kelas Baru', [{k: 'l', l: 'Jenjang', o: LV}, {k: 'n', l: 'Nama kelas (mis. X TKJ 1)'}]);
+    if (!r || !r.n) return; const id = 'c' + uid();
+    S.classes[id] = {id, level: r.l, name: r.n, students: {}, meetings: {}, cols: {}, scores: {}, sikap: {}};
+    ui.lv = r.l; ui.cid = id; save(); render();
+  },
+  async delc() {
+    if (!await modal('Hapus Kelas', [], 'Hapus kelas ' + esc(cur().name) + ' beserta seluruh datanya?')) return;
+    S.del[ui.cid] = 1; delete S.classes[ui.cid]; ui.cid = null; save(); render();
+  },
+  async sem() { const r = await modal('Semester Aktif', [{k: 's', l: 'Label', v: S.sem}]); if (r && r.s) { S.sem = r.s; save(); render(); } },
+  adds() {
+    const c = cur(); const ns = $('#names').value.split(/\r?\n/).map(x => x.split('\t')[0].trim()).filter(Boolean);
+    ns.forEach(n => (c.students[uid()] = {name: n})); save(); render(); toast(ns.length + ' siswa ditambahkan');
+  },
+  async rens(v) { const s = cur().students[v], r = await modal('Ubah Nama', [{k: 'n', l: 'Nama', v: s.name}]); if (r && r.n) { s.name = r.n; save(); render(); } },
+  async dels(v) {
+    if (!await modal('Hapus Siswa', [], 'Hapus ' + esc(cur().students[v].name) + '?')) return;
+    S.del[v] = 1; delete cur().students[v]; delete (cur().scores || {})[v]; save(); render();
+  },
+  async reset() { if (!await modal('Reset Nilai', [], 'Kosongkan semua nilai dan sikap kelas ini?')) return; cur().scores = {}; cur().sikap = {}; save(); render(); },
+  async newm() {
+    const c = cur(), d = dd(c), r = await modal('Pertemuan Baru', [{k: 'd', l: 'Tanggal', t: 'date', v: new Date().toISOString().slice(0, 10)}, {k: 'j', l: 'Jumlah JP', t: 'number', v: 2}]);
+    if (!r || !r.d) return; const att = {}; stu(c).forEach(s => att[s.id] = 'H');
+    d.m['m' + uid()] = {date: r.d, jp: +r.j || 2, att}; d.dirty = true; render();
+  },
+  async delm(v) { const d = dd(cur()); if (!await modal('Hapus Pertemuan', [], 'Hapus kolom pertemuan ini? (berlaku setelah Simpan Perubahan)')) return; delete d.m[v]; d.del.push(v); d.dirty = true; render(); },
+  savem() { const c = cur(), d = dd(c); c.meetings = JSON.parse(JSON.stringify(d.m)); d.del.forEach(i => S.del[i] = 1); d.del = []; d.dirty = false; save(); render(); toast('Presensi tersimpan'); },
+  async newk() {
+    const c = cur(), r = await modal('Kolom Tugas Baru', [{k: 'n', l: 'Nama kolom', v: 'Tugas ' + (Object.keys(c.cols).length + 1)}]);
+    if (!r || !r.n) return; c.cols['k' + uid()] = {name: r.n, type: 'Tugas', o: Date.now()}; save(); render();
+  },
+  async edk(v) { const k = cur().cols[v], r = await modal('Ubah Kolom', [{k: 'n', l: 'Nama', v: k.name}]); if (r && r.n) { k.name = r.n; save(); render(); } },
+  async dlk(v) { if (!await modal('Hapus Kolom', [], 'Hapus kolom ' + esc(cur().cols[v].name) + '?')) return; S.del[v] = 1; delete cur().cols[v]; save(); render(); },
+  xl() { const c = cur(), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows(c)), 'Nilai'); XLSX.writeFile(wb, 'Nilai-' + c.name.replace(/\W+/g, '_') + '.xlsx'); },
+  async cp() { try { await navigator.clipboard.writeText(rows(cur()).map(r => r.join('\t')).join('\n')); toast('Tabel disalin'); } catch { toast('Gagal menyalin', 'err'); } },
+  async tmp() { const r = await modal('Tempel dari Excel', [{k: 't', l: 'Tempel data (mulai dari siswa pertama & kolom pertama)', ta: 1}]); if (r && r.t) { fill(r.t, 0, 0); toast('Data ditempel'); } },
+  sv() { save(); toast('Semua nilai tersimpan'); },
+  async pin() {
+    const a = $('#p1').value, b = $('#p2').value;
+    if (a.length < 6) return toast('PIN minimal 6 karakter', 'err');
+    if (a !== b) return toast('PIN tidak sama', 'err');
+    S.pin = await sha(a); save(); render(); toast('PIN diganti');
+  },
+  fb() { S.fb = {url: $('#fu').value.trim(), path: $('#fp').value.trim()}; save(); toast('Pengaturan Firebase disimpan'); },
+  bak() {
+    const t = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'})); a.download = `civic-backup-${t}.json`; a.click();
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset.v); });
+function fill(t, r0, c0) {
+  t.trim().split(/\r?\n/).forEach((ln, dr) => ln.split('\t').forEach((v, dc) => {
+    const el = document.querySelector(`.cell[data-r="${r0 + dr}"][data-c="${c0 + dc}"]`);
+    if (el) { el.value = v.trim(); el.dispatchEvent(new Event('input', {bubbles: true})); }
+  }));
+}
+document.addEventListener('change', async e => {
+  const i = e.target;
+  if (i.id === 'th') { document.documentElement.dataset.theme = i.value; localStorage.civicTheme = i.value; }
+  if (i.id === 'slv') A.lv(i.value);
+  if (i.id === 'scl') A.cls(i.value);
+  if (i.id === 'kkm') { S.kkm = +i.value || 70; save(); render(); }
+  if (i.id === 'rest') {
+    try { const d = JSON.parse(await i.files[0].text()); if (!d.classes) throw 0; S = {...init(), ...d}; save(); render(); toast('Data dipulihkan'); } catch { toast('File backup tidak valid', 'err'); }
+  }
+  if (i.dataset.pm) {
+    const d = dd(cur()), m = d.m[i.dataset.pm], k = i.dataset.pk;
+    if (k === 'date') { if (i.value) m.date = i.value; } else if (k === 'jp') m.jp = +i.value || 2; else (m.att ||= {})[k] = i.value;
+    d.dirty = true; render();
+  }
+});
+document.addEventListener('input', e => {
+  const i = e.target; if (!i.classList.contains('cell')) return; const c = cur(), s = i.dataset.s;
+  if (i.dataset.k === 'sk') (c.sikap ||= {})[s] = i.value; else ((c.scores ||= {})[s] ||= {})[i.dataset.k] = i.value;
+  const tr = i.closest('tr'), x = calc(c, s), f = tr.querySelector('.f');
+  tr.querySelector('.g').textContent = huruf(x.sk); tr.querySelector('.r').textContent = x.avg === null ? '-' : x.avg.toFixed(1);
+  f.textContent = x.v.toFixed(1) + (x.miss ? '*' : ''); f.classList.toggle('low', x.v < S.kkm);
+  clearTimeout(tm); tm = setTimeout(save, 300);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList.contains('cell')) { e.preventDefault(); const n = document.querySelector(`.cell[data-r="${+e.target.dataset.r + 1}"][data-c="${e.target.dataset.c}"]`); n && n.focus(); }
+  if (e.key === 'Enter' && e.target.id === 'pin') A.in();
+});
+document.addEventListener('paste', e => {
+  const i = e.target; if (!i.classList.contains('cell')) return;
+  const t = e.clipboardData.getData('text'); if (!/[\n\t]/.test(t.trim())) return; e.preventDefault(); fill(t, +i.dataset.r, +i.dataset.c);
+});
+
+function render() {
+  const f = document.activeElement && document.activeElement.id;
+  $('#app').innerHTML = sessionStorage.in ? dash() : login();
+  $('#th').value = document.documentElement.dataset.theme;
+  lucide.createIcons();
+}
+document.documentElement.dataset.theme = localStorage.civicTheme || 'civic';
+if (!ui.cid) ui.cid = (Object.values(S.classes).find(c => c.level === ui.lv) || {}).id || null;
+render();
+</script>
+</body>
+</html>
